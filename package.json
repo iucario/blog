@@ -29,7 +29,7 @@
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.11",
     "@pagefind/default-ui": "^1.5.0",
     "@shikijs/transformers": "^4.4.2",
     "@tailwindcss/typography": "^0.5.19",
