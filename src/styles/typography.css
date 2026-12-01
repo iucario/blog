@@ -4,23 +4,37 @@
   /* ===== Override default Tailwind Typography styles ===== */
   .app-prose {
     @apply prose;
-    font-family: var(--font-serif);
-    font-size: 1.125rem;
-    line-height: 1.9;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.8;
+    color: var(--foreground);
 
     h1,
     h2,
     h3,
     h4 {
-      @apply text-accent mb-3;
+      font-family: var(--font-serif);
+      color: var(--foreground);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      @apply mb-3;
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      margin-top: 2.5rem;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+      line-height: 1.35;
+      margin-top: 2rem;
     }
 
     th {
       @apply text-foreground mb-3;
-    }
-
-    h3 {
-      @apply italic;
     }
 
     p,
@@ -34,7 +48,20 @@
     }
 
     a {
-      @apply text-foreground hover:text-accent break-words decoration-accent decoration-2 underline-offset-6 focus-visible:no-underline;
+      color: var(--foreground);
+      text-decoration: underline;
+      text-decoration-color: rgba(120, 117, 110, 0.45);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      transition:
+        color 150ms ease,
+        text-decoration-color 150ms ease;
+      @apply break-words focus-visible:no-underline;
+
+      &:hover {
+        color: var(--accent);
+        text-decoration-color: var(--accent);
+      }
     }
 
     ul {
@@ -42,19 +69,23 @@
     }
 
     li {
-      @apply marker:text-accent;
+      @apply marker:text-secondary;
     }
 
     hr {
-      @apply border-border;
+      border-color: var(--border);
     }
 
     img {
-      @apply border-border mx-auto border;
+      border-radius: 4px;
+      border: 1px solid var(--image-border);
+      background-color: var(--image-tint);
+      @apply mx-auto;
     }
 
     figcaption {
-      @apply opacity-75;
+      color: var(--secondary);
+      font-size: 0.875rem;
     }
 
     table {
@@ -73,15 +104,19 @@
     }
 
     code {
-      @apply bg-muted/75 text-foreground rounded p-1 break-words before:content-none after:content-none;
+      @apply bg-muted text-foreground rounded px-1.5 py-0.5 text-[0.875em] break-words before:content-none after:content-none;
     }
 
     .astro-code code {
-      @apply flex-[1_0_100%] bg-inherit p-0;
+      @apply flex-[1_0_100%] bg-inherit p-0 text-[1em];
     }
 
     blockquote {
-      @apply border-s-accent/80 break-words opacity-80;
+      border-inline-start: 2px solid var(--accent);
+      color: var(--secondary);
+      font-family: var(--font-sans);
+      font-style: normal;
+      @apply break-words;
     }
 
     details {
@@ -89,18 +124,21 @@
     }
 
     summary {
-      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dashed;
+      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-dashed;
     }
 
     pre {
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
+      border-radius: 4px;
+      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-1 focus-visible:outline-dashed;
     }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
-    font-size: 0.8em;
-    @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+    font-size: 0.825em;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    @apply flex bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
   }
 
   html[data-theme="dark"] .astro-code {

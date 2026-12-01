@@ -1,140 +1,180 @@
 ---
-import { getCollection } from "astro:content"
-import Layout from "@/layouts/Layout.astro"
-import Header from "@/components/Header.astro"
-import Footer from "@/components/Footer.astro"
-import Socials from "@/components/Socials.astro"
-import LinkButton from "@/components/LinkButton.astro"
-import Card from "@/components/Card.astro"
-import Hr from "@/components/Hr.astro"
-import getSortedPosts from "@/utils/getSortedPosts"
-import IconRss from "@/assets/icons/IconRss.svg"
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg"
-import { SITE } from "@/config"
-import { SOCIALS } from "@/constants"
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Socials from "@/components/Socials.astro";
+import Card from "@/components/Card.astro";
+import getSortedPosts from "@/utils/getSortedPosts";
+import { getPath } from "@/utils/getPath";
+import { slugifyStr } from "@/utils/slugify";
+import { formatPostDates, resolvePostImage } from "@/utils/postPresentation";
+import IconRss from "@/assets/icons/IconRss.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { SITE } from "@/config";
+import { SOCIALS } from "@/constants";
 
-const posts = await getCollection("blog")
+const posts = await getCollection("blog");
 
-const sortedPosts = getSortedPosts(posts)
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured)
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured)
+const sortedPosts = getSortedPosts(posts);
+const featuredPosts = sortedPosts.filter(({ data }) => data.featured).slice(0, 4);
+const recentPosts = sortedPosts
+  .filter(({ data }) => !data.featured)
+  .slice(0, SITE.postPerIndex);
 ---
 
 <Layout>
   <Header />
-  <main id="main-content" data-layout="index">
-    <section id="hero">
-      <div class="border-accent border-s-6 ps-4">
-        <div class="mb-2 flex items-end gap-3">
-          <h1 class="m-0 text-3xl font-extrabold sm:text-7xl">Greetings</h1>
-          <a
-            target="_blank"
-            href="/rss.xml"
-            class="inline-block"
-            aria-label="rss feed"
-            title="RSS Feed"
-          >
-            <IconRss
-              width={20}
-              height={20}
-              class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
-            />
-            <span class="sr-only">RSS Feed</span>
-          </a>
-        </div>
+  <main id="main-content" data-layout="index" class="max-w-app mx-auto w-full px-4">
+    <section id="hero" class="px-0 pt-6 pb-16 sm:pt-10 sm:pb-20">
+      <h1
+        class="font-serif text-foreground text-5xl font-medium tracking-[-0.03em] leading-[1.02] sm:text-[4.25rem]"
+      >
+        Greetings<span class="text-accent">.</span>
+      </h1>
 
-        <p>
-          A personal archive of technical notes, games, hardware, and other things worth
-          remembering.
-        </p>
-        {
-          // only display if at least one social link is enabled
-          SOCIALS.length > 0 && (
-            <div class="mt-4 flex flex-col sm:flex-row sm:items-center">
-              <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">Social Links:</div>
-              <Socials />
-            </div>
-          )
-        }
+      <p
+        class="font-sans text-foreground mt-5 max-w-[54ch] text-base leading-[1.7] sm:text-[1.0625rem]"
+      >
+        A personal archive of technical notes, games, hardware, and other things
+        worth remembering.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        {SOCIALS.length > 0 && <Socials />}
+        <a
+          target="_blank"
+          href="/rss.xml"
+          class="text-secondary hover:text-accent inline-flex items-center justify-center p-1 transition-colors"
+          aria-label="RSS Feed"
+          title="RSS Feed"
+        >
+          <IconRss class="inline-block size-[22px] stroke-current stroke-[1.75] rtl:-rotate-90" />
+          <span class="sr-only">RSS Feed</span>
+        </a>
       </div>
     </section>
 
     {
       featuredPosts.length > 0 && (
-        <>
-          <section id="featured" class="pt-12 pb-6">
-            <h2 class="text-2xl font-bold tracking-wide">Featured</h2>
-            <ul class="post-grid">
-              {featuredPosts.map(data => (
-                <Card variant="h3" {...data} />
-              ))}
-            </ul>
-          </section>
-          {recentPosts.length > 0 && <Hr />}
-        </>
-      )
-    }
+        <section id="featured" class="px-0 pb-16 sm:pb-20">
+          <h2 class="text-accent mb-8 font-mono text-sm font-normal tracking-[0.12em] uppercase">
+            FEATURED
+          </h2>
 
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-bold tracking-wide">Recent Posts</h2>
-          <ul class="post-grid">
-            {recentPosts.map(
-              (data, index) => index < SITE.postPerIndex && <Card variant="h3" {...data} />
-            )}
+          <ul class="flex flex-col gap-10 sm:gap-12">
+            {featuredPosts.map(post => {
+              const thumb = resolvePostImage(post);
+              const dates = formatPostDates(
+                post.data.pubDatetime,
+                post.data.modDatetime,
+                post.data.timezone
+              );
+              const postUrl = getPath(post.id, post.filePath);
+
+              return (
+                <li class="flex items-start justify-between gap-6">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-secondary mb-2 flex flex-wrap items-baseline gap-x-3 font-mono text-sm tabular-nums">
+                      <time datetime={dates.pubIso}>{dates.pubDateText}</time>
+                      {dates.hasUpdate && dates.modDateText && dates.modIso && (
+                        <span class="text-tertiary text-[0.8125rem]">
+                          upd <time datetime={dates.modIso}>{dates.modDateText}</time>
+                        </span>
+                      )}
+                    </div>
+
+                    <a href={postUrl} class="group/item block w-fit max-w-full">
+                      <h3
+                        style={{ viewTransitionName: slugifyStr(post.data.title) }}
+                        class="font-serif text-foreground group-hover/item:text-accent text-[1.4rem] font-medium leading-[1.25] tracking-[-0.015em] transition-colors sm:text-[1.6rem]"
+                      >
+                        {post.data.title}
+                      </h3>
+                    </a>
+
+                    {post.data.description && (
+                      <p class="font-sans text-secondary mt-2 line-clamp-2 text-[0.9375rem] leading-[1.65]">
+                        {post.data.description}
+                      </p>
+                    )}
+
+                    {post.data.tags && post.data.tags.length > 0 && (
+                      <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-sm">
+                        {post.data.tags.map(tag => (
+                          <li>
+                            <a
+                              href={`/tags/${slugifyStr(tag)}/`}
+                              class="text-secondary hover:text-accent transition-colors"
+                            >
+                              #{tag}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {thumb && (
+                    <a
+                      href={postUrl}
+                      class="editorial-image-frame block aspect-[16/10] w-24 shrink-0 sm:w-40"
+                      tabindex="-1"
+                      aria-hidden="true"
+                    >
+                      <img
+                        src={thumb.src}
+                        alt=""
+                        loading="lazy"
+                        class:list={[
+                          "h-full w-full",
+                          thumb.isSvg ? "object-contain p-1.5" : "object-cover",
+                        ]}
+                      />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )
     }
 
-    <div class="my-8 text-center">
-      <LinkButton href="/posts/">
-        All Posts
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
+    {
+      recentPosts.length > 0 && (
+        <section id="recent-posts" class="px-0 pb-8">
+          <h2 class="text-accent mb-8 font-mono text-sm font-normal tracking-[0.12em] uppercase">
+            RECENT POSTS
+          </h2>
+          <ul class="flex flex-col gap-12 sm:gap-14">
+            {recentPosts.map(post => (
+              <Card variant="h3" layout="two-track" {...post} />
+            ))}
+          </ul>
+          <div class="mt-14 sm:pl-[145px]">
+            <a
+              href="/posts/"
+              class="text-foreground hover:text-accent inline-flex items-center gap-2 font-mono text-sm transition-colors"
+            >
+              <span>All Posts</span>
+              <IconArrowRight class="inline-block size-4 stroke-[1.8] rtl:-rotate-180" />
+            </a>
+          </div>
+        </section>
+      )
+    }
   </main>
   <Footer />
 </Layout>
 
-<style>
-  #hero h1 {
-    max-width: 100%;
-    color: var(--accent);
-    line-height: 1;
-    letter-spacing: -0.06em;
-  }
-
-  #hero p {
-    max-width: none;
-    font-size: 1.1rem;
-    line-height: 1.8;
-  }
-
-  #featured h2,
-  #recent-posts h2 {
-    margin-bottom: 1.5rem;
-    color: var(--accent);
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-
-  @media (max-width: 640px) {
-    #featured,
-    #recent-posts {
-      padding-block: 2rem 1rem;
-    }
-  }
-</style>
-
 <script>
   document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)?.dataset?.layout
+    const indexLayout = (
+      document.querySelector("#main-content") as HTMLElement
+    )?.dataset?.layout;
     if (indexLayout) {
-      sessionStorage.setItem("backUrl", "/")
+      sessionStorage.setItem("backUrl", "/");
     }
-  })
+  });
 </script>

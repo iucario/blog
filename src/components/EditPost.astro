@@ -23,11 +23,11 @@ const showEditPost =
       target="_blank"
       rel="noopener noreferrer"
       class:list={[
-        "flex justify-baseline gap-1.5 opacity-80 hover:text-accent",
+        "text-secondary hover:text-accent inline-flex items-center gap-1.5 font-mono text-sm sm:text-[0.9375rem] transition-colors",
         className,
       ]}
     >
-      <IconEdit class="inline-block" />
+      <IconEdit class="inline-block size-[18px]" />
       <span>{SITE.editPost.text}</span>
     </a>
   )

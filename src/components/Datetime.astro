@@ -1,12 +1,5 @@
 ---
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
-import IconCalendar from "@/assets/icons/IconCalendar.svg";
-import { SITE } from "@/config";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
+import { formatPostDates } from "@/utils/postPresentation";
 
 export interface Props {
   class?: string;
@@ -24,32 +17,26 @@ const {
   timezone: postTimezone,
 } = Astro.props;
 
-/* ========== Formatted Datetime ========== */
-const isModified = modDatetime && modDatetime > pubDatetime;
-
-const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
-  postTimezone || SITE.timezone
+const { pubDateText, modDateText, hasUpdate, pubIso, modIso } = formatPostDates(
+  pubDatetime,
+  modDatetime,
+  postTimezone
 );
-
-const date = datetime.format("D MMM, YYYY"); // e.g., '22 Mar, 2025'
 ---
 
-<div class:list={["flex items-center gap-x-2 opacity-80", className]}>
-  <IconCalendar
-    class:list={[
-      "inline-block size-6 min-w-[1.375rem]",
-      { "scale-90": size === "sm" },
-    ]}
-  />
+<div
+  class:list={[
+    "text-secondary inline-flex flex-wrap items-baseline gap-x-3 font-mono tabular-nums",
+    size === "lg" ? "text-sm sm:text-[0.9375rem]" : "text-sm",
+    className,
+  ]}
+>
+  <time datetime={pubIso}>{pubDateText}</time>
   {
-    isModified && (
-      <span class:list={["text-sm", { "sm:text-base": size === "lg" }]}>
-        Updated:
+    hasUpdate && modDateText && modIso && (
+      <span class="text-tertiary text-[0.8125rem]">
+        upd <time datetime={modIso}>{modDateText}</time>
       </span>
     )
   }
-  <time
-    class:list={["text-sm", { "sm:text-base": size === "lg" }]}
-    datetime={datetime.toISOString()}>{date}</time
-  >
 </div>

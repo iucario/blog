@@ -8,7 +8,6 @@ import Card from "@/components/Card.astro";
 import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
 import { SITE } from "@/config";
 
-// Redirect to 404 page if `showArchives` config is false
 if (!SITE.showArchives) {
   return Astro.redirect("/404");
 }
@@ -34,108 +33,58 @@ const months = [
 <Layout title={`Archives | ${SITE.title}`}>
   <Header />
   <Main pageTitle="Archives" pageDesc="All the articles I've archived.">
-    {
-      Object.entries(
-        getPostsByGroupCondition(posts, post =>
-          post.data.pubDatetime.getFullYear()
+    <div class="flex flex-col gap-16">
+      {
+        Object.entries(
+          getPostsByGroupCondition(posts, post =>
+            post.data.pubDatetime.getFullYear()
+          )
         )
-      )
-        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-        .map(([year, yearGroup]) => (
-          <div class="archive-year">
-            <div class="archive-year__label">
-              <span>{year}</span>
-              <b>{yearGroup.length} posts</b>
-            </div>
-            {Object.entries(
-              getPostsByGroupCondition(
-                yearGroup,
-                post => post.data.pubDatetime.getMonth() + 1
+          .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
+          .map(([year, yearGroup]) => (
+            <div class="flex flex-col gap-10">
+              <div class="flex items-baseline gap-3">
+                <span class="font-serif text-foreground text-3xl font-medium">
+                  {year}
+                </span>
+                <span class="text-secondary font-mono text-xs">
+                  {yearGroup.length} posts
+                </span>
+              </div>
+              {Object.entries(
+                getPostsByGroupCondition(
+                  yearGroup,
+                  post => post.data.pubDatetime.getMonth() + 1
+                )
               )
-            )
-              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-              .map(([month, monthGroup]) => (
-                <div class="flex w-full flex-col sm:flex-row">
-                  <div class="archive-month min-w-36">
-                    <span>{months[Number(month) - 1]}</span>
-                    <b>{monthGroup.length}</b>
+                .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
+                .map(([month, monthGroup]) => (
+                  <div class="flex w-full flex-col gap-4 sm:flex-row sm:gap-0">
+                    <div class="text-secondary flex min-w-[125px] shrink-0 items-baseline gap-2 pt-1.5 pr-5 font-mono text-xs uppercase tracking-[0.06em]">
+                      <span>{months[Number(month) - 1]}</span>
+                      <span class="text-tertiary">{monthGroup.length}</span>
+                    </div>
+                    <ul class="flex w-full flex-col gap-9">
+                      {monthGroup
+                        .sort(
+                          (a, b) =>
+                            Math.floor(
+                              new Date(b.data.pubDatetime).getTime() / 1000
+                            ) -
+                            Math.floor(
+                              new Date(a.data.pubDatetime).getTime() / 1000
+                            )
+                        )
+                        .map(data => (
+                          <Card layout="compact" showImage={false} {...data} />
+                        ))}
+                    </ul>
                   </div>
-                  <ul class="w-full">
-                    {monthGroup
-                      .sort(
-                        (a, b) =>
-                          Math.floor(
-                            new Date(b.data.pubDatetime).getTime() / 1000
-                          ) -
-                          Math.floor(
-                            new Date(a.data.pubDatetime).getTime() / 1000
-                          )
-                      )
-                      .map(data => (
-                        <Card {...data} />
-                      ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
-        ))
-    }
+                ))}
+            </div>
+          ))
+      }
+    </div>
   </Main>
   <Footer />
 </Layout>
-
-<style>
-  .archive-year {
-    border-top: 2px solid var(--foreground);
-  }
-
-  .archive-year__label {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding-block: 1rem 0.25rem;
-    font-family: var(--font-mono);
-  }
-
-  .archive-year__label span {
-    font-size: 1.75rem;
-    font-weight: 800;
-  }
-
-  .archive-year__label b,
-  .archive-month b {
-    color: var(--accent);
-    font-size: 0.95rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .archive-month {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding-top: 0.2rem;
-    font-family: var(--font-mono);
-  }
-
-  .archive-month span {
-    font-size: 0.9rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-
-  .archive-year ul :global(.post-card) + :global(.post-card) {
-    margin-top: 2rem;
-  }
-
-  .archive-year > .flex + .flex {
-    margin-top: 3rem;
-  }
-
-  @media (max-width: 640px) {
-    .archive-year > .flex + .flex {
-      margin-top: 2rem;
-    }
-  }
-</style>

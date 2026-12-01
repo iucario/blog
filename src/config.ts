@@ -6,7 +6,7 @@ export const SITE = {
   title: "Ziye's Blog",
   ogImage: undefined,
   lightAndDarkMode: true,
-  postPerIndex: 6,
+  postPerIndex: 12,
   postPerPage: 10,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
   showArchives: true,

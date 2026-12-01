@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/AboutLayout.astro
 title: "About"
-modDatetime: 2026-11-08
+modDatetime: 2026-12-01
 ---
 
 Hi! 👋
@@ -27,4 +27,4 @@ INTJ.
 
 ---
 
-The fonts used in this blog are [Andada Pro](https://fonts.google.com/specimen/Andada+Pro?preview.script=Latn), [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code) and [Noto Sans SC](https://fonts.google.com/specimen/Noto+Sans+SC).
+The fonts used in this blog are [Newsreader](https://fonts.google.com/specimen/Newsreader), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) and [Noto Sans SC](https://fonts.google.com/specimen/Noto+Sans+SC).
