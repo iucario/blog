@@ -26,21 +26,21 @@ const recentPosts = sortedPosts
 <Layout>
   <Header />
   <main id="main-content" data-layout="index" class="max-w-app mx-auto w-full px-4">
-    <section id="hero" class="px-0 pt-6 pb-16 sm:pt-10 sm:pb-20">
+    <section id="hero" class="px-0 pt-3 pb-11 sm:pt-5 sm:pb-14">
       <h1
-        class="font-serif text-foreground text-5xl font-medium tracking-[-0.03em] leading-[1.02] sm:text-[4.25rem]"
+        class="font-serif text-foreground text-4xl font-medium tracking-[-0.03em] leading-[1.05] sm:text-[3.25rem]"
       >
         Greetings<span class="text-accent">.</span>
       </h1>
 
       <p
-        class="font-sans text-foreground mt-5 max-w-[54ch] text-base leading-[1.7] sm:text-[1.0625rem]"
+        class="font-sans text-foreground mt-3.5 max-w-[54ch] text-base leading-[1.7] sm:text-[1.0625rem]"
       >
         A personal archive of technical notes, games, hardware, and other things
         worth remembering.
       </p>
 
-      <div class="mt-6 flex flex-wrap items-center gap-3">
+      <div class="mt-4 flex flex-wrap items-center gap-3">
         {SOCIALS.length > 0 && <Socials />}
         <a
           target="_blank"
@@ -57,12 +57,12 @@ const recentPosts = sortedPosts
 
     {
       featuredPosts.length > 0 && (
-        <section id="featured" class="px-0 pb-16 sm:pb-20">
-          <h2 class="text-accent mb-8 font-mono text-sm font-normal tracking-[0.12em] uppercase">
+        <section id="featured" class="px-0 pb-12 sm:pb-14">
+          <h2 class="text-accent mb-6 font-mono text-sm font-normal tracking-[0.12em] uppercase">
             FEATURED
           </h2>
 
-          <ul class="flex flex-col gap-10 sm:gap-12">
+          <ul class="flex flex-col gap-8 sm:gap-9">
             {featuredPosts.map(post => {
               const thumb = resolvePostImage(post);
               const dates = formatPostDates(
@@ -143,16 +143,16 @@ const recentPosts = sortedPosts
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="px-0 pb-8">
-          <h2 class="text-accent mb-8 font-mono text-sm font-normal tracking-[0.12em] uppercase">
+        <section id="recent-posts" class="px-0 pb-4">
+          <h2 class="text-accent mb-6 font-mono text-sm font-normal tracking-[0.12em] uppercase">
             RECENT POSTS
           </h2>
-          <ul class="flex flex-col gap-12 sm:gap-14">
+          <ul class="flex flex-col gap-9 sm:gap-10">
             {recentPosts.map(post => (
               <Card variant="h3" layout="two-track" {...post} />
             ))}
           </ul>
-          <div class="mt-14 sm:pl-[145px]">
+          <div class="mt-10 sm:pl-[9rem]">
             <a
               href="/posts/"
               class="text-foreground hover:text-accent inline-flex items-center gap-2 font-mono text-sm transition-colors"

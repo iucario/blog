@@ -11,9 +11,9 @@ export interface Props {
 const { noMarginTop = false } = Astro.props;
 ---
 
-<footer class:list={["w-full", noMarginTop ? "mt-10" : "mt-16 sm:mt-24"]}>
+<footer class:list={["w-full", noMarginTop ? "mt-8" : "mt-12 sm:mt-16"]}>
   <div
-    class="text-secondary flex flex-col items-center justify-between gap-4 py-10 font-mono text-xs sm:flex-row-reverse"
+    class="text-secondary flex flex-col items-center justify-between gap-4 py-8 font-mono text-xs sm:flex-row-reverse"
   >
     <Socials centered />
     <div class="flex flex-wrap items-center justify-center gap-x-2">
